@@ -12,6 +12,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="css/style.css">
+<script>document.documentElement.classList.add('kv-in');setTimeout(function(){if(!window.__kvIn)document.documentElement.classList.remove('kv-in')},3000)</script>
 </head>
 <body>
 
@@ -53,32 +54,35 @@
     <div class="kv__stage">
       <div class="kv__l kv__bg"></div>
       <div class="kv__l kv__grid" data-depth="-0.04"></div>
-      <div class="kv__l kv__glow"></div>
-      <div class="kv__p" data-depth="0.04"><div class="kv__w w-line3"></div></div>
-      <div class="kv__p" data-depth="0.06"><div class="kv__w w-line2"></div></div>
-      <div class="kv__p" data-depth="0.08"><div class="kv__w w-line1"></div><div class="kv__w w-sheen"></div></div>
-      <div class="kv__p" data-depth="0.10"><div class="kv__w w-wave1"></div></div>
-      <div class="kv__p" data-depth="0.14"><div class="kv__w w-wave2"></div></div>
-      <div class="kv__p" data-depth="0.18"><div class="kv__w w-wave3"></div></div>
-      <div class="kv__p" data-depth="0.22"><div class="kv__w w-wave4"></div></div>
+      <div class="kv__l kv__glow" data-in="glow"></div>
+      <div class="kv__p kv__line" data-depth="0.04" data-in="line" data-i="2"><div class="kv__w w-line3"></div></div>
+      <div class="kv__p kv__line" data-depth="0.06" data-in="line" data-i="1"><div class="kv__w w-line2"></div></div>
+      <div class="kv__p kv__line" data-depth="0.08" data-in="line" data-i="0"><div class="kv__w w-line1"></div><div class="kv__w w-sheen"></div></div>
+      <div class="kv__p" data-depth="0.10" data-in="mtn" data-i="0"><div class="kv__w w-wave1"></div></div>
+      <div class="kv__p" data-depth="0.14" data-in="mtn" data-i="1"><div class="kv__w w-wave2"></div></div>
+      <div class="kv__p" data-depth="0.18" data-in="mtn" data-i="2"><div class="kv__w w-wave3"></div></div>
+      <div class="kv__p" data-depth="0.22" data-in="mtn" data-i="3"><div class="kv__w w-wave4"></div></div>
     </div>
   </div>
 
   <div class="kv kv--front" aria-hidden="true"><div class="kv__stage"><div class="kv__w w-cut"></div></div></div>
 
-  <div class="hero__inner intro" id="heroInner">
-    <img draggable="false" class="hero__logos" src="assets/logos.svg" alt="대통령 소속 국가교육위원회 · 한국교육개발원">
-    <p class="hero__eyebrow">2026 EDUCATION POLICY SEMINAR</p>
-    <div class="hero__rule"></div>
-    <h1 class="hero__title">
+  <div class="hero__inner" id="heroInner">
+    <div class="hero__logos" role="img" aria-label="대통령 소속 국가교육위원회 · 한국교육개발원">
+      <img draggable="false" class="lg lg--nec" src="assets/logo_nec.svg" alt="" data-in="logo">
+      <img draggable="false" class="lg lg--kedi" src="assets/logo_kedi.svg" alt="" data-in="logo">
+    </div>
+    <p class="hero__eyebrow" data-in="over" aria-label="2026 EDUCATION POLICY SEMINAR">2026 EDUCATION POLICY SEMINAR</p>
+    <div class="hero__rule" data-in="div"></div>
+    <h1 class="hero__title" data-in="title" aria-label="Education for a Changing Society: From Policy Design to School Practice">
       <span class="grp">Education for a Changing Society:</span>
       <span class="grp">From Policy Design to School Practice</span>
     </h1>
     <div class="hero__meta">
-      <div class="d">Wednesday, December 9, 2026</div>
-      <div class="v">Emerald Hall, The Shilla Seoul</div>
+      <div class="d" data-in="sub" data-at="date">Wednesday, December 9, 2026</div>
+      <div class="v" data-in="sub" data-at="venue">Emerald Hall, The Shilla Seoul</div>
     </div>
-    <div class="hero__cta">
+    <div class="hero__cta" data-in="cta">
       <a class="hero__more" href="#program"><span data-i18n="ctaProgram">프로그램 보기</span>
         <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 3v10M4 9l4 4 4-4"/></svg></a>
     </div>
@@ -223,9 +227,6 @@
     <img draggable="false" class="footer__logos" src="assets/logos.svg" alt="대통령 소속 국가교육위원회 · 한국교육개발원">
     <div class="footer__name">2026 EDUCATION POLICY SEMINAR</div>
     <p class="footer__theme">Education for a Changing Society:<br>From Policy Design to School Practice</p>
-    <div class="footer__meta">
-      <span class="pf"><b>PORTFOLIO</b></span>
-    </div>
   </div>
 </footer>
 
