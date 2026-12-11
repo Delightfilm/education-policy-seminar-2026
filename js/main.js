@@ -79,7 +79,6 @@
     vAddr: ['주소', 'Address'], vAddrV: ['서울특별시 중구 동호로 249', '249 Dongho-ro, Jung-gu, Seoul'],
     vSub: ['지하철', 'Subway'], vSubV: ['3호선 동대입구역 5번 출구', 'Line 3, Dongguk Univ. Stn. Exit 5'],
     vMap: ['지도 앱에서 열기', 'Open in Maps'],
-    demo: ['포트폴리오 데모 · 실제 파일은 연결되어 있지 않아요', 'Portfolio demo · files are not connected'],
   };
 
   let lang = 'ko';
@@ -145,7 +144,7 @@
     $('#res').innerHTML = RES.map(r => `
       <div class="res__item rv"><span class="res__ico">${ico}</span>
         <span><b>${lang === 'ko' ? r.ko : r.en}</b><small>${r.sub}</small></span>
-        <button type="button" class="res__go" data-demo>${r.act === 'play' ? (lang === 'ko' ? '재생' : 'Play') : (lang === 'ko' ? '다운로드' : 'Download')}</button></div>`).join('');
+        <button type="button" class="res__go">${r.act === 'play' ? (lang === 'ko' ? '재생' : 'Play') : (lang === 'ko' ? '다운로드' : 'Download')}</button></div>`).join('');
   }
 
   function applyI18n() {
@@ -239,17 +238,6 @@
     return `<div><dt>${L(b, 't')}</dt><dd>${b.time}</dd></div><div><dt>${lang === 'ko' ? '주제' : 'Theme'}</dt><dd>${L(b, 'h')}</dd></div>`;
   }
 
-  /* ---------------- DEMO TOAST (portfolio) ---------------- */
-  const toast = document.createElement('div');
-  toast.className = 'toast'; toast.setAttribute('role', 'status');
-  document.body.appendChild(toast);
-  let toastT;
-  function showToast() {
-    toast.textContent = I18N.demo[lang === 'ko' ? 0 : 1];
-    toast.classList.add('show'); clearTimeout(toastT);
-    toastT = setTimeout(() => toast.classList.remove('show'), 2400);
-  }
-
   /* ---------------- SPEAKER SHEET ---------------- */
   const sheet = $('#sheet'), sheetBody = $('#sheetBody');
   let lastFocus = null;
@@ -264,7 +252,7 @@
         <p class="sheet__title">${L(s, 't')}</p><p class="sheet__title">${lang === 'ko' ? s.tEn : s.tKo}</p>` : ''}
       <div class="sheet__h">${lang === 'ko' ? '세션' : 'Session'}</div>
       <dl class="sheet__meta">${sessionOf(id)}</dl>
-      ${s.tKo ? `<button type="button" class="btn btn--green sheet__dl" data-demo>${lang === 'ko' ? '발표자료 다운로드' : 'Download Slides'}<span>PDF</span></button>` : ''}`;
+      ${s.tKo ? `<button type="button" class="btn btn--green sheet__dl">${lang === 'ko' ? '발표자료 다운로드' : 'Download Slides'}<span>PDF</span></button>` : ''}`;
     lastFocus = document.activeElement;
     sheet.classList.add('open'); sheet.setAttribute('aria-hidden', 'false');
     document.body.style.overflow = 'hidden';
@@ -278,7 +266,6 @@
   document.addEventListener('click', e => {
     const t = e.target.closest('[data-spk]'); if (t) openSheet(t.dataset.spk);
     if (e.target.closest('[data-close]')) closeSheet();
-    if (e.target.closest('[data-demo]')) showToast();
   });
   addEventListener('keydown', e => { if (e.key === 'Escape') { closeSheet(); setMenu(false); } });
   // swipe-down to close
