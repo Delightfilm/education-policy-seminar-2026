@@ -153,7 +153,7 @@
     document.documentElement.lang = lang;
     $$('[data-i18n]').forEach(el => { const v = I18N[el.dataset.i18n]; if (v) el.textContent = v[lang === 'ko' ? 0 : 1]; });
     $$('.lang button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
-    renderProgram(); renderSpeakers(); renderRes();
+    renderProgram(); renderSpeakers(); renderRes(); fitSpkCards();
     observeReveals(true);
   }
 
@@ -219,6 +219,17 @@
   addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
   addEventListener('resize', onScroll);
 
+  /* every speaker card takes the height of the tallest one, so the space around each photo
+     is the same on all cards (in either language, at any width) */
+  function fitSpkCards() {
+    const box = $('#spk');
+    if (!box) return;
+    box.style.removeProperty('--spk-h');
+    const h = Math.max(0, ...$$('.spk', box).map(c => c.getBoundingClientRect().height));
+    if (h) box.style.setProperty('--spk-h', Math.ceil(h) + 'px');
+  }
+  let fitT; addEventListener('resize', () => { clearTimeout(fitT); fitT = setTimeout(fitSpkCards, 120); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitSpkCards);
 
   /* ---------------- MENU ---------------- */
   const menuBtn = $('.menu-btn');

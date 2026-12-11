@@ -392,7 +392,7 @@ button.cue__row:hover .cue__chev, button.cue__row:active .cue__chev { color: var
 .spk-list { display: grid; gap: 12px; }
 .spk {
   display: grid; grid-template-columns: 84px 1fr; gap: 16px; align-items: center;
-  width: 100%; text-align: left;
+  width: 100%; min-height: var(--spk-h, 0px); text-align: left;   /* --spk-h: tallest card, set in main.js */
   background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 12px;
   transition: border-color .3s, box-shadow .3s, transform .3s var(--ease);
 }
