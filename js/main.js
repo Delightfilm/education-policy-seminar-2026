@@ -163,9 +163,9 @@
         const el = e.target;
         // stagger siblings that enter together
         const sibs = [...el.parentElement.children].filter(c => c.classList.contains('rv') && !c.classList.contains('in'));
-        el.style.transitionDelay = Math.min(sibs.indexOf(el), 5) * 70 + 'ms';
+        if (el.classList.contains('rv')) el.style.setProperty('--d', Math.max(0, Math.min(sibs.indexOf(el), 5)) * 90 + 'ms');
         el.classList.add('in'); io.unobserve(el);
-      }), { rootMargin: '0px 0px -8% 0px', threshold: 0.12 })
+      }), { rootMargin: '0px 0px -6% 0px', threshold: 0.08 })
     : null;
   function observeReveals(instantIfVisible) {
     $$('.rv:not(.in), .rv-line:not(.in)').forEach(el => {
