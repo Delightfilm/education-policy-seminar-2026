@@ -99,9 +99,11 @@
       if (b.plainKo && !b.tKo) {
         return `<li class="cue__item cue__item--break rv">${time}<div class="cue__break">${L(b, 'plain')}</div></li>`;
       }
-      let body = `<div class="cue__label">${L(b, 't')}${ko ? `<em>${b.tEn.toUpperCase()}</em>` : ''}</div>`;
+      let body = `<div class="cue__head${b.hKo ? ' has-theme' : ''}">
+        <div class="cue__label"><span class="cue__tag">${L(b, 't')}</span>${ko ? `<em>${b.tEn.toUpperCase()}</em>` : ''}</div>
+        ${b.hKo ? `<h3 class="cue__theme">${L(b, 'h')}</h3>${ko ? `<p class="cue__theme-en">${b.hEn}</p>` : ''}` : ''}
+      </div>`;
       if (b.plainKo) body += `<p class="cue__plain">${L(b, 'plain')}</p>`;
-      if (b.hKo) body += `<h3 class="cue__theme">${L(b, 'h')}</h3>`;
       const row = (role, name, aff, id) => id
         ? `<li><button type="button" class="cue__row" data-spk="${id}"><span class="cue__role">${role}</span><span class="cue__who"><strong>${name}</strong><small>${aff}</small></span>${chev}</button></li>`
         : `<li><div class="cue__row"><span class="cue__role">${role}</span><span class="cue__who"><strong>${name}</strong><small>${aff}</small></span></div></li>`;

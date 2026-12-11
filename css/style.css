@@ -326,9 +326,18 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .cue__dur { margin-left: auto; align-self: center; font-family: var(--f-ko); font-size: 12px; font-weight: 700; color: var(--g-600); background: #fff; border: 1px solid var(--g-100); border-radius: 999px; padding: 2px 9px; letter-spacing: 0; }
 .cue__dot { position: absolute; left: -22px; top: 50%; width: 12px; height: 12px; margin-top: -6px; border-radius: 50%; background: var(--g-600); box-shadow: 0 0 0 4px var(--g-50); }
 .cue__card { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 16px 16px 6px; }
-.cue__label { display: flex; align-items: baseline; gap: 8px; font-size: 15px; font-weight: 800; color: var(--g-700); letter-spacing: -.02em; }
-.cue__label em { font-style: normal; font-family: var(--f-en); font-weight: 600; font-size: 11.5px; letter-spacing: .1em; color: var(--g-600); opacity: .75; }
-.cue__theme { margin: 8px 0 4px; font-size: 18px; line-height: 1.4; color: var(--slate); letter-spacing: -.02em; }
+.cue__head { margin: 0 0 4px; }
+.cue__head.has-theme {
+  margin: -16px -16px 6px; padding: 18px 18px 16px;
+  background: linear-gradient(180deg, var(--g-50), rgba(238,246,242,.35));
+  border-bottom: 1px solid var(--g-100);
+  border-radius: 15px 15px 0 0;
+}
+.cue__label { display: flex; align-items: center; gap: 8px; }
+.cue__tag { display: inline-flex; align-items: center; height: 26px; padding: 0 11px; border-radius: 999px; background: var(--g-700); color: #fff; font-size: 13.5px; font-weight: 700; letter-spacing: -.01em; }
+.cue__label em { font-style: normal; font-family: var(--f-en); font-weight: 600; font-size: 12px; letter-spacing: .1em; color: var(--g-600); }
+.cue__theme { margin: 12px 0 0; font-size: 21px; font-weight: 800; line-height: 1.38; color: var(--slate); letter-spacing: -.03em; text-wrap: balance; }
+.cue__theme-en { margin: 4px 0 0; font-family: var(--f-en); font-weight: 500; font-size: 14px; line-height: 1.35; color: var(--muted); letter-spacing: .01em; }
 .cue__plain { margin: 6px 0 10px; font-size: 16px; font-weight: 600; }
 .cue__rows { list-style: none; margin: 8px 0 0; padding: 0; }
 .cue__rows li + li { border-top: 1px solid var(--g-50); }
@@ -345,7 +354,8 @@ button.cue__row:hover .cue__chev, button.cue__row:active .cue__chev { color: var
 .cue__item--break .cue__time i { font-size: 15px; }
 .cue__break { font-size: 14px; font-weight: 700; color: var(--muted); padding: 2px 0 0; }
 :lang(en) .cue__row { grid-template-columns: 84px 1fr auto; }
-:lang(en) .cue__label { font-family: var(--f-en); font-size: 17px; font-weight: 700; letter-spacing: .02em; }
+:lang(en) .cue__tag { font-family: var(--f-en); font-size: 14px; letter-spacing: .04em; }
+:lang(en) .cue__theme { font-family: var(--f-en); font-weight: 700; font-size: 22px; letter-spacing: 0; }
 
 /* ---------- 03 Speakers ---------- */
 .spk-group + .spk-group { margin-top: 40px; }
