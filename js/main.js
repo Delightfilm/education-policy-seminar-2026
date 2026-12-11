@@ -51,8 +51,8 @@
 
   const RES = [
     { ko: '프로그램북 (국문/영문)', en: 'Program Book (KR/EN)', sub: 'PDF · A4 20p', act: 'pdf' },
-    { ko: '기조세션 발표자료', en: 'Keynote Session Slides', sub: 'PDF · 2', act: 'pdf' },
-    { ko: '패널세션 발표자료', en: 'Panel Session Slides', sub: 'PDF · 4', act: 'pdf' },
+    { ko: '기조세션 발표자료', en: 'Keynote Session Slides', sub: 'PDF · 2건', subEn: 'PDF · 2 files', act: 'pdf' },
+    { ko: '패널세션 발표자료', en: 'Panel Session Slides', sub: 'PDF · 4건', subEn: 'PDF · 4 files', act: 'pdf' },
     { ko: '세션 영상 다시보기', en: 'Session Recordings', sub: 'VIDEO', act: 'play' },
   ];
 
@@ -64,12 +64,14 @@
     venueShort: ['서울신라호텔 에메랄드홀', 'Emerald Hall, The Shilla Seoul'],
     ovLead: ['행사 개요', 'About the seminar'],
     fDate: ['일시', 'Date'], fDateV: ['2026년 12월 9일 (수)', 'Wednesday, December 9, 2026'],
-    fVenue: ['장소', 'Venue'], fHost: ['기관', 'Organizations'],
+    fVenue: ['장소', 'Venue'], fHost: ['기관', 'Hosts'],
     hostV: ['국가교육위원회 · 한국교육개발원', 'National Education Commission · Korean Educational Development Institute'],
     fForm: ['구성', 'Format'], formV: ['기조세션 · 패널세션', 'Keynote · Panel Session'],
     formSub: ['연사 7인 · 한국 · 호주 · 싱가포르 · 대만 · 에스토니아', '7 speakers · Korea, Australia, Singapore, Taiwan, Estonia'],
     s1: ['교육의 목적과 역할에 대한 재탐색', 'Revisiting the Purpose and Role of Education'],
     s2: ['학교 현장에서의 교육개혁 실현', 'Making Reform Work in Schools'],
+    s1d: ['기조발표 2건 · 염재호, 파시 살베리', 'Two keynotes · Jaeho Yeom, Pasi Sahlberg'],
+    s2d: ['좌장 배상훈 · 패널 4인', 'Moderator Sang Hoon Bae · 4 panelists'],
     s3: ['토론 및 질의응답', 'Discussion and Q&A'],
     s3d: ['한국 · 싱가포르 · 대만 · 에스토니아의 경험 공유', 'Experiences from Korea, Singapore, Taiwan and Estonia'],
     progLead: ['2026. 12. 9. WED · 09:30–14:30', 'Wednesday, December 9, 2026 · 09:30–14:30'],
@@ -79,6 +81,7 @@
     vAddr: ['주소', 'Address'], vAddrV: ['서울특별시 중구 동호로 249', '249 Dongho-ro, Jung-gu, Seoul'],
     vSub: ['지하철', 'Subway'], vSubV: ['3호선 동대입구역 5번 출구', 'Line 3, Dongguk Univ. Stn. Exit 5'],
     vMap: ['지도 앱에서 열기', 'Open in Maps'],
+    mapStn: ['동대입구역 5번 출구', 'Dongguk Univ. Exit 5'],
   };
 
   let lang = 'ko';
@@ -94,10 +97,9 @@
     $('#prog').innerHTML = `<ol class="cue">${PROGRAM.map(b => {
       const [t0, t1] = b.time.split('–');
       const dur = mins(b.time);
-      const time = `<div class="cue__time"><span class="cue__dot"></span><b>${t0}</b><i>–</i><b>${t1}</b><span class="cue__dur">${dur}${ko ? '분' : ' min'}</span></div>`;
-      if (b.plainKo && !b.tKo) {
-        return `<li class="cue__item cue__item--break rv">${time}<div class="cue__break">${L(b, 'plain')}</div></li>`;
-      }
+      const isBreak = b.plainKo && !b.tKo;
+      const time = `<div class="cue__time"><span class="cue__dot"></span><b>${t0}</b><i>–</i><b>${t1}</b>${isBreak ? `<span class="cue__break">${L(b, 'plain')}</span>` : ''}<span class="cue__dur">${dur}${ko ? '분' : ' min'}</span></div>`;
+      if (isBreak) return `<li class="cue__item cue__item--break rv">${time}</li>`;
       let body = `<div class="cue__head${b.hKo ? ' has-theme' : ''}">
         <div class="cue__label"><span class="cue__tag">${L(b, 't')}</span>${ko ? `<em>${b.tEn.toUpperCase()}</em>` : ''}</div>
         ${b.hKo ? `<h3 class="cue__theme">${L(b, 'h')}</h3>` : ''}
@@ -143,7 +145,7 @@
     const ico = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M9 14l3 3 3-3M12 10v7"/></svg>';
     $('#res').innerHTML = RES.map(r => `
       <div class="res__item rv"><span class="res__ico">${ico}</span>
-        <span><b>${lang === 'ko' ? r.ko : r.en}</b><small>${r.sub}</small></span>
+        <span><b>${lang === 'ko' ? r.ko : r.en}</b><small>${lang === 'ko' ? r.sub : (r.subEn || r.sub)}</small></span>
         <button type="button" class="res__go">${r.act === 'play' ? (lang === 'ko' ? '재생' : 'Play') : (lang === 'ko' ? '다운로드' : 'Download')}</button></div>`).join('');
   }
 
