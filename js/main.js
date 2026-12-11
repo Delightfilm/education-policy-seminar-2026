@@ -182,6 +182,10 @@
   const header = $('#header'), progress = $('#progress'), heroInner = $('#heroInner');
   const hero = $('.hero'), layers = $$('.kv [data-depth]');
   const flow = $('#flow'), flowFill = $('.flow__fill'), flowSteps = $$('.flow__step');
+  // release the KV layers while the hero is off screen (fast-scroll black flashes)
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(([e]) => hero.classList.toggle('kv-off', !e.isIntersecting), { rootMargin: '200px 0px' }).observe(hero);
+  }
   let ticking = false;
   function onScroll() {
     const y = scrollY, vh = innerHeight, hh = hero.offsetHeight;

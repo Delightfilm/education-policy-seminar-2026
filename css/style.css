@@ -39,7 +39,7 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-html { -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; scroll-behavior: smooth; scroll-padding-top: calc(var(--header-h) + 8px); }
+html { background: var(--paper); -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; scroll-behavior: smooth; scroll-padding-top: calc(var(--header-h) + 8px); }
 body {
   margin: 0;
   font-family: var(--f-ko);
@@ -140,6 +140,9 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 }
 .kv { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
 .kv--front { z-index: 2; }
+/* hero scrolled away: drop the KV layers from the GPU and stop their loops */
+.hero.kv-off .kv { visibility: hidden; }
+.hero.kv-off .kv * { animation-play-state: paused; }
 .kv__stage {
   position: absolute; left: 50%; bottom: 0;
   height: 100%;
@@ -152,12 +155,11 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .kv__grid { background-image: url(../assets/kv/01_grid.png); opacity: .9; }
 .kv__glow { background-image: url(../assets/kv/02_glow.png); }
 /* wide layers carry 640px pad each side → 2816 / 1536 */
-.kv__p { position: absolute; inset: 0; will-change: transform; }
+.kv__p { position: absolute; inset: 0; }
 .kv__w {
   position: absolute; top: 0; bottom: 0;
   left: -41.6667%; width: 183.3333%;
   background-repeat: no-repeat; background-size: 100% 100%;
-  will-change: transform;
 }
 .w-line1 { background-image: url(../assets/kv/10_line1.png); animation: drift 26s ease-in-out infinite alternate; }
 .w-line2 { background-image: url(../assets/kv/11_line2.png); animation: drift 32s ease-in-out -8s infinite alternate-reverse; }
@@ -183,7 +185,6 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   background-size: 40% 100%;
   background-position: -60% 0;
   animation: drift 26s ease-in-out infinite alternate, sheen 9s var(--ease) 7s infinite;
-  filter: blur(.3px);
 }
 @keyframes sheen { 0% { background-position: -60% 0; opacity: 0; } 8% { opacity: 1; } 45% { opacity: 1; } 55%, 100% { background-position: 160% 0; opacity: 0; } }
 
