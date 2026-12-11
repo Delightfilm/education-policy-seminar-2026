@@ -151,7 +151,7 @@
     document.documentElement.lang = lang;
     $$('[data-i18n]').forEach(el => { const v = I18N[el.dataset.i18n]; if (v) el.textContent = v[lang === 'ko' ? 0 : 1]; });
     $$('.lang button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
-    renderProgram(); renderSpeakers(); renderRes();
+    renderProgram(); renderSpeakers(); renderRes(); fitSimPlate();
     observeReveals(true);
   }
 
@@ -216,6 +216,26 @@
   }
   addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
   addEventListener('resize', onScroll);
+
+  /* 자스민 심 card has more lines than the others: widen its photo plate so the space
+     above/below the photo matches the other cards at any screen width */
+  function fitSimPlate() {
+    const card = $('.spk[data-spk="sim"]'), ref = $('.spk[data-spk="mo"]');
+    if (!card || !ref) return;
+    const ph = $('.spk__ph', card), rph = $('.spk__ph', ref);
+    const gap = rph.getBoundingClientRect().top - ref.getBoundingClientRect().top;
+    let w = 84;
+    card.style.setProperty('--phw', w + 'px');
+    for (let i = 0; i < 4; i++) {
+      const h = card.getBoundingClientRect().height - 2 * gap;
+      const next = Math.round(Math.max(84, Math.min(108, h * 339 / 429)));
+      if (Math.abs(next - w) < 2) break;
+      w = next;
+      card.style.setProperty('--phw', w + 'px');
+    }
+  }
+  let fitT; addEventListener('resize', () => { clearTimeout(fitT); fitT = setTimeout(fitSimPlate, 120); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitSimPlate);
 
   /* ---------------- MENU ---------------- */
   const menuBtn = $('.menu-btn');
