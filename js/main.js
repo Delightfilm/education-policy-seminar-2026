@@ -100,7 +100,7 @@
       }
       let body = `<div class="cue__head${b.hKo ? ' has-theme' : ''}">
         <div class="cue__label"><span class="cue__tag">${L(b, 't')}</span>${ko ? `<em>${b.tEn.toUpperCase()}</em>` : ''}</div>
-        ${b.hKo ? `<h3 class="cue__theme">${L(b, 'h')}</h3>${ko ? `<p class="cue__theme-en">${b.hEn}</p>` : ''}` : ''}
+        ${b.hKo ? `<h3 class="cue__theme">${L(b, 'h')}</h3>` : ''}
       </div>`;
       if (b.plainKo) body += `<p class="cue__plain">${L(b, 'plain')}</p>`;
       const row = (role, name, aff, id) => id
