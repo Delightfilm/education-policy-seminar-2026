@@ -11,16 +11,17 @@
 <meta name="robots" content="noindex, nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <!-- ?v= is the first 8 characters of the file's sha1: change it whenever the file changes
      (the host lets browsers keep css/js for 10 minutes, so an unchanged address shows the old file) -->
-<link rel="stylesheet" href="css/style.css?v=73437692">
+<link rel="stylesheet" href="css/style.css?v=d6d344fa">
 </head>
 <body>
 
 <!-- ============ GLOBAL HEADER ============ -->
 <header class="header" id="header">
+  <span class="event-end" data-i18n="ended">행사 종료</span>
   <a class="header__brand" href="#top" aria-label="맨 위로">
     <b>2026 EDUCATION POLICY SEMINAR</b>
     <span data-i18n="brandKo">2026 교육정책 국제세미나</span>
@@ -30,8 +31,8 @@
     <a href="#overview" data-i18n="nav1">행사 개요</a>
     <a href="#program" data-i18n="nav2">프로그램</a>
     <a href="#speakers" data-i18n="nav3">연사 소개</a>
-    <a href="#resources" data-i18n="nav4">발표자료</a>
-    <a href="#venue" data-i18n="nav5">오시는 길</a>
+    <a href="#resources" data-i18n="nav4">자료집</a>
+    <a href="#venue" data-i18n="nav5">행사장</a>
   </nav>
   <div class="header__right">
     <div class="lang" role="group" aria-label="Language">
@@ -43,13 +44,13 @@
   <div class="progress" id="progress"></div>
 </header>
 
-<nav class="menu" id="menu" aria-label="사이트 메뉴">
+<nav class="menu" id="menu" inert aria-label="사이트 메뉴">
   <ol>
     <li><a href="#overview"><small>01</small><span data-i18n="nav1">행사 개요</span><em>OVERVIEW</em></a></li>
     <li><a href="#program"><small>02</small><span data-i18n="nav2">프로그램</span><em>PROGRAM</em></a></li>
     <li><a href="#speakers"><small>03</small><span data-i18n="nav3">연사 소개</span><em>SPEAKERS</em></a></li>
-    <li><a href="#resources"><small>04</small><span data-i18n="nav4">발표자료</span><em>RESOURCES</em></a></li>
-    <li><a href="#venue"><small>05</small><span data-i18n="nav5">오시는 길</span><em>VENUE</em></a></li>
+    <li><a href="#resources"><small>04</small><span data-i18n="nav4">자료집</span><em>RESOURCES</em></a></li>
+    <li><a href="#venue"><small>05</small><span data-i18n="nav5">행사장</span><em>VENUE</em></a></li>
   </ol>
   <div class="menu__foot">
     <b data-i18n="fDateV">2026년 12월 9일 (수)</b>
@@ -69,18 +70,22 @@
 
   <div class="hero__inner intro" id="heroInner">
     <img draggable="false" class="hero__logos" src="assets/logos.svg" alt="대통령 소속 국가교육위원회 · 한국교육개발원">
-    <p class="hero__eyebrow">2026 EDUCATION POLICY SEMINAR</p>
+    <p class="hero__eyebrow" data-i18n="event">2026 교육정책 국제세미나</p>
     <div class="hero__rule"></div>
-    <h1 class="hero__title">
+    <h1 class="hero__title" lang="en">
       <span class="grp">Education for a Changing Society:</span>
       <span class="grp">From Policy Design to School Practice</span>
     </h1>
     <div class="hero__meta">
-      <div class="d">Wednesday, December 9, 2026</div>
-      <div class="v">Emerald Hall, The Shilla Seoul</div>
+      <div class="d" data-i18n="heroDate">2026년 12월 9일 (수) · 09:30–14:30</div>
+      <div class="v" data-i18n="venueShort">서울신라호텔 에메랄드홀</div>
     </div>
     <div class="hero__cta">
-      <a class="hero__more" href="#program"><span data-i18n="ctaProgram">프로그램 보기</span>
+      <a class="hero__more hero__primary" href="#resources">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>
+        <span data-i18n="ctaRead">프로그램북</span>
+      </a>
+      <a class="hero__more" href="#program"><span data-i18n="ctaProgram">프로그램</span>
         <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 3v10M4 9l4 4 4-4"/></svg></a>
     </div>
   </div>
@@ -139,7 +144,7 @@
       <p class="rv" data-i18n="progLead">2026. 12. 9. WED · 09:30–14:30</p>
       <div class="sec-head__rule rv-line"></div>
     </div>
-    <div class="prog" id="prog"><!-- rendered by main.js --></div>
+    <div class="prog" id="prog"><p class="fallback">09:30 개회식 · 09:40 기조세션 · 11:00 휴식 · 11:20 패널세션 · 13:00 오찬 및 폐회 · 14:30 종료</p></div>
   </div>
 </section>
 
@@ -152,7 +157,7 @@
       <p class="rv" data-i18n="spkLead">연사 소개 · 카드를 누르면 상세 정보를 볼 수 있습니다</p>
       <div class="sec-head__rule rv-line"></div>
     </div>
-    <div id="spk"><!-- rendered by main.js --></div>
+    <div id="spk"><p class="fallback">염재호 · 파시 살베리 · 배상훈 · 모영민 · 자스민 심 · 세찬충 · 타비 크라이츠만</p></div>
   </div>
 </section>
 
@@ -162,10 +167,19 @@
     <div class="sec-head">
       <div class="sec-head__no rv">04</div>
       <h2 class="rv">Resources</h2>
-      <p class="rv" data-i18n="resLead">발표자료 · 자료집</p>
+      <p class="rv" data-i18n="resLead">프로그램북</p>
       <div class="sec-head__rule rv-line"></div>
     </div>
-    <div class="res" id="res"><!-- rendered by main.js --></div>
+    <div class="res" id="res">
+      <a class="book" id="bookLink" href="https://drive.google.com/file/d/1oayhlhYlmclyCtlUrDq2FkY06kYOUcOX/view?usp=drivesdk" target="_blank" rel="noopener noreferrer">
+        <span class="cover" aria-hidden="true">2026<br>EDUCATION<br>POLICY<br>SEMINAR</span>
+        <span><strong data-i18n="book">프로그램북</strong>
+          <small data-i18n="bookInfo">국문·영문 PDF · 26.8 MB</small>
+          <span class="book__open" data-i18n="bookOpen">Google Drive에서 열기 ↗</span>
+        </span>
+      </a>
+      <div id="talks"></div>
+    </div>
   </div>
 </section>
 
@@ -175,7 +189,7 @@
     <div class="sec-head">
       <div class="sec-head__no rv">05</div>
       <h2 class="rv">Venue</h2>
-      <p class="rv" data-i18n="venLead">오시는 길</p>
+      <p class="rv" data-i18n="venLead">행사장</p>
       <div class="sec-head__rule rv-line"></div>
     </div>
     <div class="venue-card rv">
@@ -207,7 +221,7 @@
           <li><b data-i18n="vAddr">주소</b><span data-i18n="vAddrV">서울특별시 중구 동호로 249</span></li>
           <li><b data-i18n="vSub">지하철</b><span data-i18n="vSubV">3호선 동대입구역 5번 출구</span></li>
         </ul>
-        <a class="btn btn--green" href="https://map.naver.com/p/search/%EC%84%9C%EC%9A%B8%EC%8B%A0%EB%9D%BC%ED%98%B8%ED%85%94" target="_blank" rel="noopener" data-i18n="vMap">지도 앱에서 열기</a>
+        <a class="btn btn--green" id="mapLink" href="https://map.naver.com/p/search/%EC%84%9C%EC%9A%B8%EC%8B%A0%EB%9D%BC%ED%98%B8%ED%85%94" target="_blank" rel="noopener" data-i18n="vMap">네이버 지도에서 보기</a>
       </div>
     </div>
   </div>
@@ -227,20 +241,29 @@
   </div>
 </footer>
 
+<nav class="dock" aria-label="바로가기" inert>
+  <a href="#overview"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10v.4"/></svg><span data-i18n="short1">개요</span></a>
+  <a href="#program"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18M7 14h4m-4 3h7"/></svg><span data-i18n="nav2">프로그램</span></a>
+  <a href="#speakers"><svg viewBox="0 0 24 24"><circle cx="10" cy="8" r="4"/><path d="M3 20v-1a7 6 0 0 1 14 0v1m0-16a4 4 0 0 1 0 8m1 2q4 1 4 6"/></svg><span data-i18n="short3">연사</span></a>
+  <a href="#resources"><svg viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg><span data-i18n="short4">자료집</span></a>
+  <a href="#venue"><svg viewBox="0 0 24 24"><path d="M20 10q0 5-8 12Q4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.7"/></svg><span data-i18n="nav5">행사장</span></a>
+</nav>
+
 <!-- speaker bottom sheet -->
-<div class="sheet" id="sheet" aria-hidden="true">
+<div class="sheet" id="sheet" aria-hidden="true" inert>
   <div class="sheet__dim" data-close></div>
   <div class="sheet__panel" role="dialog" aria-modal="true" aria-labelledby="sheetName">
-    <div class="sheet__grab"></div>
+    <div class="sheet__bar">
+      <div class="sheet__grab"></div>
     <button class="sheet__close" type="button" data-close aria-label="닫기">
       <svg width="18" height="18" viewBox="0 0 18 18" stroke="currentColor" stroke-width="1.8"><path d="M3 3l12 12M15 3 3 15"/></svg>
     </button>
+    </div>
     <div id="sheetBody"></div>
   </div>
 </div>
 
-<script src="js/photos.js?v=7221afad"></script>
-<script src="js/main.js?v=b0564393"></script>
+<script src="js/main.js?v=f502c3fa"></script>
 <script src="js/lock.js?v=2bf58c7f"></script>
 </body>
 </html>

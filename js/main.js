@@ -1,4 +1,4 @@
-/* 2026 교육정책 국제세미나 — draft interactions (no dependencies) */
+/* 2026 교육정책 국제세미나 — mobile archive (no dependencies) */
 (() => {
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -49,18 +49,51 @@
     { tKo: '폐회', tEn: 'Closing', time: '13:00–14:30', plainKo: '오찬 및 폐회', plainEn: 'Luncheon and Closing' },
   ];
 
-  const RES = [
-    { ko: '프로그램북 (국문/영문)', en: 'Program Book (KR/EN)', sub: 'PDF · A4 20p', act: 'pdf' },
-    { ko: '기조세션 발표자료', en: 'Keynote Session Slides', sub: 'PDF · 2건', subEn: 'PDF · 2 files', act: 'pdf' },
-    { ko: '패널세션 발표자료', en: 'Panel Session Slides', sub: 'PDF · 4건', subEn: 'PDF · 4 files', act: 'pdf' },
-    { ko: '세션 영상 다시보기', en: 'Session Recordings', sub: 'VIDEO', act: 'play' },
-  ];
+  // Short editorial summaries based on the bilingual program book.
+  const READINGS = {
+    yeom: {
+      ko: '태재대학교는 실시간 온라인 토론과 해외 체류 수업을 결합합니다. 학생들은 AI로 학습 피드백을 받으며, 서로 다른 문화권의 동료와 문제를 정의하고 해결책을 찾습니다.',
+      en: 'Taejae University combines live online discussions with study abroad. Students use AI feedback as they work with peers across cultures to define and solve problems.'
+    },
+    sahlberg: {
+      ko: '교육 투자가 늘어도 학습 성과와 교육 격차가 좀처럼 개선되지 않는 이유를 묻습니다. AI 시대에 학교가 인간과 지구의 공동 번영을 목표로 삼으려면 교사를 신뢰하고 학교 스스로 변화할 여건을 마련해야 한다고 봅니다.',
+      en: 'Why have larger investments in schooling left persistent gaps in learning? Sahlberg argues that schools need trust in teachers and room to adapt as they pursue the well-being of people and the planet in the age of AI.'
+    },
+    bae: {
+      ko: '교육정책과 교육행정을 연구하며 대학생의 학습 경험과 대학 혁신을 조사해 왔습니다. 패널세션에서는 네 나라의 학교 개혁 사례를 놓고 토론을 진행합니다.',
+      en: 'Bae studies education policy, university reform and student learning experiences. He moderates the panel on how schools in four countries put reforms into practice.'
+    },
+    mo: {
+      ko: '인구 감소와 지역 격차 속에서 학교가 나아갈 방향을 누가, 어떻게 정할 수 있을까요? 국가교육발전계획 수립 과정을 통해 교사와 지역사회가 장기적인 교육 목표에 합의하고 이를 수업에 반영하는 방법을 살펴봅니다.',
+      en: 'Who should shape the future of schools as populations shrink and regional gaps widen? Mo draws on Korea’s national education planning process to explore how educators and communities can agree on long-term goals and put them into practice.'
+    },
+    sim: {
+      ko: '싱가포르의 두 학교가 학습과 출결에 어려움을 겪는 학생을 어떻게 일찍 발견했는지 살펴봅니다. 방과 후 돌봄부터 장기 결석 학생의 학습 복귀까지, 학교와 가정, 지역기관이 지원을 이어 가는 과정을 소개합니다.',
+      en: 'Two Singapore schools show how staff spot early signs of learning and attendance difficulties. Examples range from after-school care to helping students return after long absences, with support from families and community partners.'
+    },
+    hsieh: {
+      ko: '교사들이 함께 수업을 계획하고 결과까지 돌아보려면 어떤 지원이 필요할까요? 대만의 연구 사례를 바탕으로 공동 수업 준비 시간, 교사의 의사결정 참여, 동료 피드백이 수업 개선으로 이어지는 과정을 설명합니다.',
+      en: 'How can teachers move from meeting regularly to improving lessons together? Research from Taiwan highlights shared planning time, a voice in school decisions and peer feedback on teaching.'
+    },
+    kreitsmann: {
+      ko: '에스토니아의 미래학교와 AI 도약 정책을 통해 학교가 변화의 방향을 직접 정할 때 어떤 차이가 생기는지 살펴봅니다. 학교가 자율성을 발휘하려면 현장 전문가의 참여와 실행을 뒷받침할 지원이 함께 필요합니다.',
+      en: 'Estonia’s Future School and AI Leap initiatives illustrate how schools can shape the way they adopt a reform. Kreitsmann examines the expertise and support schools need to make use of that autonomy.'
+    }
+  };
 
   const I18N = {
+    ended: ['행사 종료', 'Event ended'],
+    event: ['2026 교육정책 국제세미나', '2026 EDUCATION POLICY SEMINAR'],
+    heroDate: ['2026년 12월 9일 (수) · 09:30–14:30', 'Dec 9, 2026 · 09:30–14:30 KST'],
+    ctaRead: ['발표 요약 보기', 'Read summaries'],
+    short1: ['개요', 'Overview'], short3: ['연사', 'Speakers'], short4: ['자료집', 'Resources'],
+    book: ['프로그램북', 'Program book'],
+    bookInfo: ['국문·영문 PDF · 26.8 MB', 'KO / EN PDF · 26.8 MB'],
+    bookOpen: ['Google Drive에서 열기 ↗', 'Open in Google Drive ↗'],
     brandKo: ['2026 교육정책 국제세미나', 'Dec 9, 2026 · The Shilla Seoul'],
-    ctaProgram: ['프로그램 보기', 'View Program'],
+    ctaProgram: ['프로그램', 'Program'],
     nav1: ['행사 개요', 'Overview'], nav2: ['프로그램', 'Program'], nav3: ['연사 소개', 'Speakers'],
-    nav4: ['발표자료', 'Resources'], nav5: ['오시는 길', 'Venue'],
+    nav4: ['자료집', 'Resources'], nav5: ['행사장', 'Venue'],
     venueShort: ['서울신라호텔 에메랄드홀', 'Emerald Hall, The Shilla Seoul'],
     ovLead: ['행사 개요', 'About the seminar'],
     fDate: ['일시', 'Date'], fDateV: ['2026년 12월 9일 (수)', 'Wednesday, December 9, 2026'],
@@ -76,19 +109,21 @@
     s3d: ['한국 · 싱가포르 · 대만 · 에스토니아의 경험 공유', 'Experiences from Korea, Singapore, Taiwan and Estonia'],
     progLead: ['2026. 12. 9. WED · 09:30–14:30', 'Wednesday, December 9, 2026 · 09:30–14:30'],
     spkLead: ['연사 소개 · 카드를 누르면 상세 정보를 볼 수 있습니다', 'Tap a card for details'],
-    resLead: ['발표자료 · 자료집', 'Slides & proceedings'],
-    venLead: ['오시는 길', 'How to get here'],
+    resLead: ['프로그램북과 발표 요약', 'Program book and talk summaries'],
+    venLead: ['행사 장소', 'Seminar venue'],
     vAddr: ['주소', 'Address'], vAddrV: ['서울특별시 중구 동호로 249', '249 Dongho-ro, Jung-gu, Seoul'],
     vSub: ['지하철', 'Subway'], vSubV: ['3호선 동대입구역 5번 출구', 'Line 3, Dongguk Univ. Stn. Exit 5'],
-    vMap: ['지도 앱에서 열기', 'Open in Maps'],
+    vMap: ['네이버 지도에서 보기', 'Open in Google Maps'],
     mapStn: ['동대입구역 5번 출구', 'Dongguk Univ. Exit 5'],
   };
 
   let lang = 'ko';
+  try { if (localStorage.getItem('eps26-lang') === 'en') lang = 'en'; } catch {}
+  const koMap = $('#mapLink').href;
   const L = (o, k) => o[k + (lang === 'ko' ? 'Ko' : 'En')];
 
   /* ---------------- RENDER ---------------- */
-  const photo = id => (window.PHOTOS && window.PHOTOS[id]) || `assets/speakers/${id}.jpg`;
+  const photo = id => `assets/speakers/${id}.jpg`;
   const mins = t => { const [a, b] = t.split('–').map(x => { const [h, m] = x.split(':'); return +h * 60 + +m; }); return b - a; };
   const chev = '<svg class="cue__chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m6 3.5 4.5 4.5L6 12.5"/></svg>';
 
@@ -121,17 +156,16 @@
   }
 
   function renderSpeakers() {
-    const groups = [
-      { ko: '기조세션', en: 'Keynote Session', time: '09:40–11:00', ids: ['yeom', 'sahlberg'] },
-      { ko: '패널세션', en: 'Panel Session', time: '11:20–13:00', ids: ['bae', 'mo', 'sim', 'hsieh', 'kreitsmann'] },
-    ];
+    const groups = PROGRAM.filter(b => b.hKo).map(b => ({
+      title: L(b, 't'), time: b.time, ids: [b.mod, ...b.rows.map(r => r.id)].filter(Boolean)
+    }));
     $('#spk').innerHTML = groups.map(g => `
       <div class="spk-group">
-        <div class="spk-group__label rv"><b>${lang === 'ko' ? g.ko : g.en}</b><span>${g.time}</span></div>
+        <div class="spk-group__label rv"><b>${g.title}</b><span>${g.time}</span></div>
         <div class="spk-list">${g.ids.map(id => {
           const s = SPK[id];
           return `<button type="button" class="spk rv" data-spk="${id}">
-            <span class="spk__ph"><img src="${photo(s.img)}" alt="" draggable="false"></span>
+            <span class="spk__ph"><img loading="lazy" decoding="async" src="${photo(s.img)}" alt="" draggable="false"></span>
             <span class="spk__body"><span class="badge">${s.roleEn}</span>
               <span class="spk__name">${lang === 'ko' ? s.ko : s.en}</span>
               <span class="spk__aff">${L(s, 'aff')}</span>
@@ -143,15 +177,32 @@
   }
 
   function renderRes() {
-    const ico = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M9 14l3 3 3-3M12 10v7"/></svg>';
-    $('#res').innerHTML = RES.map(r => `
-      <div class="res__item rv"><span class="res__ico">${ico}</span>
-        <span><b>${lang === 'ko' ? r.ko : r.en}</b><small>${lang === 'ko' ? r.sub : (r.subEn || r.sub)}</small></span>
-        <button type="button" class="res__go">${r.act === 'play' ? (lang === 'ko' ? '재생' : 'Play') : (lang === 'ko' ? '다운로드' : 'Download')}</button></div>`).join('');
+    const ko = lang === 'ko';
+    $('#talks').innerHTML = PROGRAM.filter(b => b.hKo).map(b => `
+      <h3 class="talks__head">${L(b, 't')} <span>${String(b.rows.length).padStart(2, '0')}</span></h3>
+      ${b.rows.map(({id}, i) => {
+        const sp = SPK[id];
+        return `<button type="button" class="res__item" data-spk="${id}">
+          <span class="talk-index" aria-hidden="true">0${i + 1}</span>
+          <span><small>${ko ? sp.ko : sp.en}</small><b>${L(sp, 't').replace('<br>', ' ')}</b></span>${chev}
+        </button>`;
+      }).join('')}`).join('');
+    $$('[data-spk]').forEach(el => el.setAttribute('aria-haspopup', 'dialog'));
   }
 
   function applyI18n() {
     document.documentElement.lang = lang;
+    const ko = lang === 'ko';
+    document.title = ko ? '2026 교육정책 국제세미나 | 프로그램과 발표 요약' : '2026 Education Policy Seminar | Program and summaries';
+    $('#mapLink').href = ko ? koMap : 'https://www.google.com/maps/search/?api=1&query=The+Shilla+Seoul+249+Dongho-ro';
+    for (const [sel, label] of [
+      ['.header__brand', ko ? '맨 위로' : 'Back to top'], ['.hero', ko ? '메인' : 'Introduction'],
+      ['.gnb', ko ? '주요 메뉴' : 'Main navigation'], ['#menu', ko ? '사이트 메뉴' : 'Site menu'],
+      ['.dock', ko ? '바로가기' : 'Quick links'], ['.sheet__close', ko ? '닫기' : 'Close']
+    ]) $(sel).setAttribute('aria-label', label);
+    updateMenuLabel();
+    $$('.hero__logos, .footer__logos').forEach(el => el.alt = ko ? '대통령 소속 국가교육위원회 · 한국교육개발원' : I18N.hostV[1]);
+    if (io) io.disconnect();
     $$('[data-i18n]').forEach(el => { const v = I18N[el.dataset.i18n]; if (v) el.textContent = v[lang === 'ko' ? 0 : 1]; });
     $$('.lang button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
     renderProgram(); renderSpeakers(); renderRes(); fitSpkCards();
@@ -188,7 +239,8 @@
   const hero = $('.hero');
   const flow = $('#flow'), flowFill = $('.flow__fill'), flowSteps = $$('.flow__step');
   const wide = matchMedia('(min-width: 1024px)');      // PC layout (same breakpoint as the stylesheet)
-  const gnb = $$('.gnb a'), secs = $$('main .section');
+  const dock = $('.dock');
+  const gnb = $$('.gnb a, .dock a'), secs = $$('main .section');
   let curSec = null;
   // the small loops (arrow in the hero button, route and pin on the map) rest while their block is off screen
   if ('IntersectionObserver' in window) {
@@ -272,11 +324,17 @@
   }
   // where the header turns solid. PC: as soon as its lower edge meets the paper wave at the foot of the hero
   // (the wave is 10.4% of the hero's height), so the white links never sit on white.
-  const solidAt = () => wide.matches ? hero.offsetHeight * 0.89 - header.offsetHeight : hero.offsetHeight - 80;
+  const solidAt = () => hero.offsetHeight * 0.89 - header.offsetHeight;
   let ticking = false;
   function onScroll() {
     const y = scrollY, vh = innerHeight, hh = hero.offsetHeight;
-    header.classList.toggle('is-solid', y > solidAt());
+    const solid = y > solidAt();
+    header.classList.toggle('is-solid', menuOpen || solid);
+    const showDock = solid && !wide.matches && !menuOpen && !sheet.classList.contains('open');
+    if (dock.classList.contains('visible') !== showDock) {
+      dock.inert = !showDock;
+      dock.classList.toggle('visible', showDock);
+    }
     const max = document.documentElement.scrollHeight - vh;
     progress.style.transform = `scaleX(${max > 0 ? y / max : 0})`;
 
@@ -291,6 +349,7 @@
     const mark = header.offsetHeight + vh * 0.3;
     let now = null;
     secs.forEach(s => { if (s.getBoundingClientRect().top <= mark) now = s.id; });
+    if (!now && solid) now = 'overview';
     if (now !== curSec) {
       curSec = now;
       gnb.forEach(a => { if (a.hash === '#' + now) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
@@ -330,27 +389,42 @@
     if (h) box.style.setProperty('--spk-h', Math.ceil(h) + 'px');
   }
   let fitT; addEventListener('resize', () => { clearTimeout(fitT); fitT = setTimeout(fitSpkCards, 120); });
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitSpkCards);
+
 
   /* ---------------- MENU ---------------- */
-  const menuBtn = $('.menu-btn');
+  const menuBtn = $('.menu-btn'), menu = $('#menu');
+  let menuOpen = false;
+  function updateMenuLabel() {
+    const labels = lang === 'ko' ? ['메뉴 열기', '메뉴 닫기'] : ['Open menu', 'Close menu'];
+    menuBtn.setAttribute('aria-label', labels[Number(menuOpen)]);
+  }
+  function syncLayers() {
+    const modal = sheet.classList.contains('open');
+    header.inert = modal;
+    menu.inert = !menuOpen || modal;
+    $('main').inert = $('.footer').inert = menuOpen || modal;
+    document.body.style.overflow = menuOpen || modal ? 'hidden' : '';
+    onScroll();
+  }
   function setMenu(open) {
+    menuOpen = open;
     document.body.classList.toggle('menu-open', open);
     menuBtn.setAttribute('aria-expanded', String(open));
-    menuBtn.setAttribute('aria-label', open ? '메뉴 닫기' : '메뉴 열기');
-    header.classList.toggle('is-solid', open || scrollY > solidAt());
-    document.body.style.overflow = open ? 'hidden' : '';
+    updateMenuLabel();
+    if (open) menu.scrollTop = 0;
+    syncLayers();
   }
-  menuBtn.addEventListener('click', () => setMenu(!document.body.classList.contains('menu-open')));
-  // crossing into or out of the PC layout: the overlay menu does not exist there, and every measure changes
+  menuBtn.addEventListener('click', () => setMenu(!menuOpen));
   const onWide = () => { if (wide.matches) setMenu(false); fitSpkCards(); onScroll(); };
-  if (wide.addEventListener) wide.addEventListener('change', onWide); else if (wide.addListener) wide.addListener(onWide);
-  $$('.menu a').forEach(a => a.addEventListener('click', () => setMenu(false)));
+  if (wide.addEventListener) wide.addEventListener('change', onWide); else wide.addListener(onWide);
+  $$('.menu a, .header__brand').forEach(a => a.addEventListener('click', () => {
+    if (menuOpen) setMenu(false);
+  }));
 
   /* ---------------- LANG ---------------- */
   /* The switch dissolves: the browser cross-fades the old view into the new one (View Transitions);
      where that is not available the changing text dips out and back in. */
-  const BLOCKS = '.sec-head, .fact, .theme-card, .flow__step, .cue__item, .spk-group__label, .spk, .res__item, .venue-card, .venue-map, .footer';
+  const BLOCKS = '.sec-head, .fact, .theme-card, .flow__step, .cue__item, .spk-group__label, .spk, .book, .res__item, .venue-card, .venue-map, .footer';
   let switching = false;
   function switchLang(next) {
     if (next === lang || switching) return;
@@ -361,9 +435,11 @@
     const swap = () => {
       // keep the block at the top of the screen where it is: the two languages differ in length
       const line = header.offsetHeight + 8;
-      const i = blocks().findIndex(el => el.getBoundingClientRect().bottom > line);
+      const i = scrollY < hero.offsetHeight - line ? -1 : blocks().findIndex(el => el.getBoundingClientRect().bottom > line);
       const off = i < 0 ? 0 : pageTop(blocks()[i]) - scrollY;
-      lang = next; applyI18n();
+      lang = next;
+      try { localStorage.setItem('eps26-lang', lang); } catch {}
+      applyI18n();
       const el = i < 0 ? null : blocks()[i];
       if (el && Math.abs(pageTop(el) - off - scrollY) > 1) scrollTo({ top: pageTop(el) - off, behavior: 'instant' });
       onScroll();
@@ -390,8 +466,9 @@
   /* ---------------- SPEAKER SHEET ---------------- */
   const sheet = $('#sheet'), sheetBody = $('#sheetBody');
   let lastFocus = null;
-  function openSheet(id) {
-    const s = SPK[id]; if (!s) return;
+  function openSheet(id, trigger) {
+    if (!Object.prototype.hasOwnProperty.call(SPK, id)) return;
+    const s = SPK[id];
     const main = lang === 'ko' ? s.ko : s.en, alt = lang === 'ko' ? s.en : s.ko;
     sheetBody.innerHTML = `
       <div class="sheet__top"><img src="${photo(s.img)}" alt="" draggable="false">
@@ -399,37 +476,97 @@
       <p class="sheet__aff">${L(s, 'aff')}</p>
       ${s.tKo ? `<div class="sheet__h">${lang === 'ko' ? '발표 제목' : 'Presentation'}</div>
         <p class="sheet__title">${L(s, 't')}</p><p class="sheet__title">${lang === 'ko' ? s.tEn : s.tKo}</p>` : ''}
+      <div class="sheet__h">${s.tKo ? (lang === 'ko' ? '발표 요약' : 'Talk summary') : (lang === 'ko' ? '좌장 소개' : 'About the moderator')}</div>
+      <p class="abstract">${READINGS[id][lang]}</p>
       <div class="sheet__h">${lang === 'ko' ? '세션' : 'Session'}</div>
       <dl class="sheet__meta">${sessionOf(id)}</dl>
-      ${s.tKo ? `<button type="button" class="btn btn--green sheet__dl">${lang === 'ko' ? '발표자료 다운로드' : 'Download Slides'}<span>PDF</span></button>` : ''}`;
-    lastFocus = document.activeElement;
-    sheet.classList.add('open'); sheet.setAttribute('aria-hidden', 'false');
-    document.body.style.overflow = 'hidden';
-    setTimeout(() => $('.sheet__close', sheet).focus({ preventScroll: true, focusVisible: false }), 50);
+      <a class="btn btn--green sheet__dl" href="${$('#bookLink').href}" target="_blank" rel="noopener noreferrer">${lang === 'ko' ? '프로그램북 열기' : 'Open program book'}<span>PDF ↗</span></a>`;
+    lastFocus = trigger || $('.spk[data-spk="' + id + '"]');
+    sheet.inert = false;
+    panel.scrollTop = 0;
+    sheet.classList.add('open');
+    sheet.setAttribute('aria-hidden', 'false');
+    $('.sheet__close', sheet).focus({ preventScroll: true });
+    syncLayers();
+  }
+
+  function hideSheet() {
+    if (!sheet.classList.contains('open')) return;
+    sheet.classList.remove('open');
+    resetSwipe();
+    syncLayers();
+    lastFocus?.focus({ preventScroll: true });
+    sheet.inert = true;
+    sheet.setAttribute('aria-hidden', 'true');
+  }
+
+  // A tapped profile adds one entry. Shared profile URLs have no local entry to pop.
+  function syncHistory() {
+    if (menuOpen) setMenu(false);
+    const id = location.hash.slice('#speaker-'.length);
+    if (location.hash.startsWith('#speaker-') && Object.prototype.hasOwnProperty.call(SPK, id)) openSheet(id);
+    else hideSheet();
   }
   function closeSheet() {
-    sheet.classList.remove('open'); sheet.setAttribute('aria-hidden', 'true');
-    document.body.style.overflow = '';
-    lastFocus && lastFocus.focus();
+    if (history.state?.epsProfile) { history.back(); return; }
+    hideSheet();
+    if (location.hash.startsWith('#speaker-')) {
+      history.replaceState(null, '', '#speakers');
+      lastFocus?.scrollIntoView({block: 'center', behavior: 'instant'});
+    }
   }
+  addEventListener('hashchange', syncHistory);
   document.addEventListener('click', e => {
-    const t = e.target.closest('[data-spk]'); if (t) openSheet(t.dataset.spk);
+    const t = e.target.closest('[data-spk]');
+    if (t) {
+      // Some file previews and embedded browsers disallow changing history.
+      try { history.pushState({epsProfile: true}, '', '#speaker-' + t.dataset.spk); } catch {}
+      openSheet(t.dataset.spk, t);
+    }
     if (e.target.closest('[data-close]')) closeSheet();
   });
-  addEventListener('keydown', e => { if (e.key === 'Escape') { closeSheet(); setMenu(false); } });
-  // swipe-down to close
-  let y0 = null; const panel = $('.sheet__panel');
-  panel.addEventListener('touchstart', e => { if (panel.scrollTop <= 0) y0 = e.touches[0].clientY; }, { passive: true });
-  panel.addEventListener('touchmove', e => { if (y0 === null) return; const d = e.touches[0].clientY - y0; if (d > 0) panel.style.transform = `translateY(${d}px)`; }, { passive: true });
-  panel.addEventListener('touchend', e => { if (y0 === null) return; const d = e.changedTouches[0].clientY - y0; panel.style.transform = ''; y0 = null; if (d > 90) closeSheet(); });
-
+  addEventListener('keydown', e => {
+    const modal = sheet.classList.contains('open');
+    if (e.key === 'Escape') {
+      if (modal) closeSheet();
+      else if (menuOpen) { setMenu(false); menuBtn.focus(); }
+    }
+    if (modal && e.key === 'Tab') {
+      const first = $('.sheet__close'), last = $('.sheet__dl');
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+  });
+  let y0 = null;
+  const panel = $('.sheet__panel');
+  function resetSwipe() { y0 = null; panel.style.transform = ''; }
+  panel.addEventListener('touchstart', e => {
+    resetSwipe();
+    if (!wide.matches && panel.scrollTop <= 0 && e.touches.length === 1) y0 = e.touches[0].clientY;
+  }, {passive: true});
+  panel.addEventListener('touchmove', e => {
+    if (y0 === null) return;
+    const d = e.touches[0].clientY - y0;
+    if (d < 0 || panel.scrollTop > 0) return resetSwipe();
+    if (!reduce) panel.style.transform = `translateY(${d}px)`;
+  }, {passive: true});
+  panel.addEventListener('touchend', e => {
+    if (y0 === null) return;
+    const d = e.changedTouches[0].clientY - y0;
+    resetSwipe();
+    if (d > 90) closeSheet();
+  });
+  panel.addEventListener('touchcancel', resetSwipe);
 
   // no text drag / image drag (portfolio)
   document.addEventListener('dragstart', e => e.preventDefault());
 
   /* ---------------- INIT ---------------- */
   applyI18n();
-  observeReveals(false);
+  document.body.classList.add('ready');
+  syncHistory();
+  addEventListener('load', fitSpkCards);
+  document.fonts?.addEventListener('loadingdone', fitSpkCards);
   onScroll();
   requestAnimationFrame(() => document.body.classList.add('is-loaded'));
 })();
