@@ -239,6 +239,34 @@
   const hero = $('.hero');
   const flow = $('#flow'), flowFill = $('.flow__fill'), flowSteps = $$('.flow__step');
   const wide = matchMedia('(min-width: 1024px)');      // PC layout (same breakpoint as the stylesheet)
+  // In-app browsers may resize even 100svh while moving their toolbars.
+  // Sample it once per layout, keeping the artwork, spacing and CTA in sync.
+  const touchLayout = matchMedia('(pointer: coarse)');
+  let heroWidth, heroHeight;
+  function sizeHero() {
+    const width = document.documentElement.clientWidth;
+    if (wide.matches || !touchLayout.matches) {
+      if (heroWidth != null) {
+        hero.style.removeProperty('--hero-height');
+        hero.classList.remove('stable', 'compact', 'short', 'tiny');
+        heroWidth = null;
+      }
+      return;
+    }
+    // A width change (rotation) or a substantial window resize starts a new layout.
+    if (width === heroWidth && Math.abs(innerHeight - heroHeight) < 180) return;
+    heroWidth = width;
+    heroHeight = innerHeight;
+    hero.style.removeProperty('--hero-height');
+    const h = parseFloat(getComputedStyle(hero).minHeight) || heroHeight;
+    hero.style.setProperty('--hero-height', h + 'px');
+    hero.classList.add('stable');
+    hero.classList.toggle('compact', h <= 680 && width < 768);
+    hero.classList.toggle('short', h <= 500);
+    hero.classList.toggle('tiny', h <= 600 && width < 380);
+  }
+  sizeHero();
+  addEventListener('resize', sizeHero);
   // Touch scrolling runs independently of JS. Keep the artwork, text and links
   // on the same scrolling surface, including on large touch screens.
   const parallax = matchMedia('(min-width: 1024px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
@@ -343,6 +371,7 @@
     solid = y >= hh * 0.89 - headerHeight - (solid ? 24 : 0);
     pastHero = y >= hh - headerHeight - 9 - (pastHero ? 48 : 0);
     header.classList.toggle('is-solid', menuOpen || solid);
+    header.classList.toggle('over-art', !wide.matches && y > 2 && !solid);
     const showDock = pastHero && !wide.matches && !menuOpen && !sheet.classList.contains('open');
     if (dock.classList.contains('visible') !== showDock) {
       dock.inert = !showDock;
