@@ -15,7 +15,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <!-- ?v= is the first 8 characters of the file's sha1: change it whenever the file changes
      (the host lets browsers keep css/js for 10 minutes, so an unchanged address shows the old file) -->
-<link rel="stylesheet" href="css/style.css?v=87f0e119">
+<link rel="stylesheet" href="css/style.css?v=73437692">
 </head>
 <body>
 
@@ -61,20 +61,9 @@
 
 <!-- ============ HERO (KV) ============ -->
 <section class="hero" aria-label="메인">
-  <div class="kv" aria-hidden="true">
-    <div class="kv__stage">
-      <div class="kv__l kv__bg"></div>
-      <div class="kv__l kv__grid" data-depth="-0.04"></div>
-      <div class="kv__l kv__glow"></div>
-      <div class="kv__p kv__line" data-depth="0.04"><div class="kv__w w-line3"></div></div>
-      <div class="kv__p kv__line" data-depth="0.06"><div class="kv__w w-line2"></div></div>
-      <div class="kv__p kv__line" data-depth="0.08"><div class="kv__w w-line1"></div></div>
-      <div class="kv__p" data-depth="0.10"><div class="kv__w w-wave1"></div></div>
-      <div class="kv__p" data-depth="0.14"><div class="kv__w w-wave2"></div></div>
-      <div class="kv__p" data-depth="0.18"><div class="kv__w w-wave3"></div></div>
-      <div class="kv__p" data-depth="0.22"><div class="kv__w w-wave4"></div></div>
-    </div>
-  </div>
+  <!-- key visual: ten layers painted into one canvas by js/main.js (ten separate page layers
+       were too much for phone in-app browsers, which dropped pieces of the page while scrolling) -->
+  <div class="kv" aria-hidden="true"><canvas class="kv__art" id="kv"></canvas></div>
 
   <div class="kv kv--front" aria-hidden="true"><div class="kv__stage"><div class="kv__w w-cut"></div></div></div>
 
@@ -251,7 +240,7 @@
 </div>
 
 <script src="js/photos.js?v=7221afad"></script>
-<script src="js/main.js?v=86055e9b"></script>
-<script src="js/lock.js?v=0e63e5d9"></script>
+<script src="js/main.js?v=b0564393"></script>
+<script src="js/lock.js?v=2bf58c7f"></script>
 </body>
 </html>

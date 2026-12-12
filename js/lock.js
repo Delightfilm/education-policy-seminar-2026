@@ -1,9 +1,10 @@
 /* =========================================================
    Colour lock (trial) — Samsung Internet's forced dark mode
    repaints DOM colours (backgrounds, text, borders, images)
-   but leaves <canvas> pixels alone. With ?lock=1 the hero
-   artwork, hero text and header are painted on canvases so
-   their colours cannot be changed. Off for everyone else.
+   but leaves <canvas> pixels alone. The hero artwork is a
+   canvas for everyone (js/main.js); with ?lock=1 the hero
+   text and the header are painted on canvases too, so their
+   colours cannot be changed. Off for everyone else.
    ========================================================= */
 (() => {
   'use strict';
@@ -18,7 +19,6 @@
   const style = document.createElement('style');
   style.textContent = `
 .pl-c{position:absolute;display:block;pointer-events:none;letter-spacing:normal;word-spacing:normal;text-transform:none}
-.pl-layer{inset:0;width:100%;height:100%}
 .pl-box{z-index:-1}
 .pl-text{z-index:3}
 canvas.pl-img{display:block;max-width:100%;height:auto}
@@ -30,31 +30,6 @@ canvas.pl-img{display:block;max-width:100%;height:auto}
 .pl .lang button,.pl .hero__more{transition:none}
 `;
   document.head.appendChild(style);
-
-  /* ---- artwork layers: CSS background image → canvas (only the painted part of each image) ---- */
-  const PAINTED = {            // [x0, y0, x1, y1] of the non-transparent pixels in assets/kv/*.png
-    '01_grid': [0, 0, 1536, 494], '02_glow': [173, 0, 1536, 287],
-    '10_line1': [7, 432, 2809, 539], '11_line2': [7, 460, 2809, 568], '12_line3': [7, 488, 2809, 595],
-    '20_wave1': [7, 530, 2808, 896], '21_wave2': [7, 619, 2808, 896], '22_wave3': [7, 716, 2808, 896], '23_wave4': [7, 803, 2808, 896]
-  };
-  function layer(el, scale) {
-    const m = /url\(["']?(.*?)["']?\)/.exec(getComputedStyle(el).backgroundImage);
-    if (!m) return;
-    const im = new Image();
-    im.onload = () => {
-      const W = im.naturalWidth, H = im.naturalHeight;
-      const key = (/([^\/]+)\.png/.exec(m[1]) || [])[1], p = PAINTED[key];
-      const x0 = p ? Math.max(0, p[0] - 2) : 0, y0 = p ? Math.max(0, p[1] - 2) : 0;
-      const x1 = p ? Math.min(W, p[2] + 2) : W, y1 = p ? Math.min(H, p[3] + 2) : H;
-      const c = cv('pl-layer');
-      c.width = Math.max(1, Math.round((x1 - x0) * scale)); c.height = Math.max(1, Math.round((y1 - y0) * scale));
-      c.getContext('2d').drawImage(im, x0, y0, x1 - x0, y1 - y0, 0, 0, c.width, c.height);
-      Object.assign(c.style, { inset: 'auto', left: x0 / W * 100 + '%', top: y0 / H * 100 + '%', width: (x1 - x0) / W * 100 + '%', height: (y1 - y0) / H * 100 + '%' });
-      el.appendChild(c);
-      el.style.backgroundImage = 'none';
-    };
-    im.src = m[1];
-  }
 
   /* ---- <img> → <canvas> with the same classes ---- */
   const images = [];
@@ -225,8 +200,7 @@ canvas.pl-img{display:block;max-width:100%;height:auto}
   const refresh = () => { if (raf) return; raf = requestAnimationFrame(() => { raf = 0; images.forEach(drawImage); boxes.forEach(box); roots.forEach(mirror); }); };
 
   function init() {
-    // hero artwork (the paper-coloured cut at the bottom stays DOM so it follows the section below it)
-    $$('.kv__l, .kv__w:not(.w-cut)').forEach(el => layer(el, el.matches('.kv__bg, .kv__glow') ? .5 : 1));
+    // the hero artwork is already a canvas (js/main.js); the paper-coloured cut at its foot stays DOM so it follows the section below it
     $$('.hero__logos').forEach(image);
 
     // header: solid backdrop, brand, language switch, progress bar

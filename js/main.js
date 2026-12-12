@@ -185,14 +185,90 @@
 
   /* ---------------- SCROLL (parallax · header · progress · flow) ---------------- */
   const header = $('#header'), progress = $('#progress'), heroInner = $('#heroInner');
-  const hero = $('.hero'), layers = $$('.kv [data-depth]');
+  const hero = $('.hero');
   const flow = $('#flow'), flowFill = $('.flow__fill'), flowSteps = $$('.flow__step');
   const wide = matchMedia('(min-width: 1024px)');      // PC layout (same breakpoint as the stylesheet)
   const gnb = $$('.gnb a'), secs = $$('main .section');
   let curSec = null;
-  // release the KV layers while the hero is off screen (fast-scroll black flashes)
+  // the small loops (arrow in the hero button, route and pin on the map) rest while their block is off screen
   if ('IntersectionObserver' in window) {
-    new IntersectionObserver(([e]) => hero.classList.toggle('kv-off', !e.isIntersecting), { rootMargin: '200px 0px' }).observe(hero);
+    const away = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('is-away', !e.isIntersecting)));
+    [hero, $('.venue-map')].forEach(el => el && away.observe(el));
+  }
+
+  /* ---------------- HERO ARTWORK (one canvas) ----------------
+     The key visual is ten see-through layers. As ten page elements, each was a texture as big as the
+     screen (or wider) for the browser to keep and move; phone in-app browsers ran out of room and
+     dropped pieces of the page while scrolling. Painted into one canvas they are a single texture,
+     with the same parallax as before: each layer shifts by scroll × depth.
+     Boxes are in the 1536 × 896 artboard; assets/kv/<name>.png is cropped to exactly its box. */
+  const KV_W = 1536, KV_H = 896;
+  const KV = [   // name, x, y, w, h, depth, extra drop (share of the height), opacity
+    ['bg',      0,   0, 1536, 896,  0,    0,    1],
+    ['grid',    0,   0, 1536, 496, -0.04, 0,    0.9],
+    ['glow',  171,   0, 1365, 289,  0,    0,    1],
+    ['line3',   0, 486, 1536, 111,  0.04, 0.07, 1],     // the three lines sit a little lower than in the KV, clear of the title
+    ['line2',   0, 458, 1536, 112,  0.06, 0.07, 1],
+    ['line1',   0, 430, 1536, 111,  0.08, 0.07, 1],
+    ['wave1',   0, 528, 1536, 368,  0.10, 0,    1],
+    ['wave2',   0, 617, 1536, 279,  0.14, 0,    1],
+    ['wave3',   0, 714, 1536, 182,  0.18, 0,    1],
+    ['wave4',   0, 801, 1536,  95,  0.22, 0,    1]
+  ].map(([name, x, y, w, h, depth, drop, alpha]) => ({ name, x, y, w, h, depth, drop, alpha, img: null }));
+  const kv = $('#kv'), kvCtx = kv && kv.getContext && kv.getContext('2d', { alpha: false });
+  const kvBase = getComputedStyle(hero).backgroundColor;
+  let kvScale = Math.min(window.devicePixelRatio || 1, 2);      // canvas pixels per CSS pixel
+  let kvCW = 0, kvCH = 0, kvY = null, kvOn = false, kvRuns = 0, kvSlow = 0;
+  function sizeKV() {
+    kvCW = hero.clientWidth; kvCH = hero.clientHeight;
+    if (!kvCW || !kvCH) return;
+    const k = Math.min(kvScale, Math.sqrt(4.5e6 / (kvCW * kvCH)));      // 4.5 megapixels at most (large or dense screens)
+    const w = Math.round(kvCW * k), h = Math.round(kvCH * k);
+    if (kv.width !== w || kv.height !== h) { kv.width = w; kv.height = h; kvY = null; }      // resizing empties a canvas
+    kvCtx.imageSmoothingQuality = 'medium';
+  }
+  function drawKV(y) {
+    if (!kvOn || !kvCW) return;
+    if (reduce) y = 0;
+    if (y === kvY) return;
+    kvY = y;
+    const t0 = performance.now();
+    const kx = kv.width / kvCW, ky = kv.height / kvCH;
+    // the artboard covers the hero: full height, centred, never narrower than the screen
+    const sw = Math.max(kvCH * KV_W / KV_H, kvCW), sx = (kvCW - sw) / 2;
+    kvCtx.globalAlpha = 1;
+    kvCtx.fillStyle = kvBase;
+    kvCtx.fillRect(0, 0, kv.width, kv.height);
+    for (const L of KV) {
+      if (!L.img) continue;
+      kvCtx.globalAlpha = L.alpha;
+      kvCtx.drawImage(L.img,
+        (sx + L.x / KV_W * sw) * kx, ((L.y / KV_H + L.drop) * kvCH + y * L.depth) * ky,
+        L.w / KV_W * sw * kx, L.h / KV_H * kvCH * ky);
+    }
+    // a browser that paints canvases without the GPU can be slow at full sharpness:
+    // if the first scroll frames keep taking long, halve the pixel count once
+    if (y && kvRuns < 10) {
+      kvRuns++;
+      if (performance.now() - t0 > 12) kvSlow++;
+      if (kvRuns === 10 && kvSlow >= 7 && kvScale > 1) { kvScale = Math.max(1, kvScale * 0.7); sizeKV(); drawKV(y); }
+    }
+  }
+  if (kvCtx) {
+    let left = KV.length;
+    const settle = () => {
+      if (--left) return;
+      kvOn = true; sizeKV(); drawKV(scrollY);
+      kv.classList.add('on');
+    };
+    KV.forEach(L => {
+      const im = new Image();
+      im.onload = () => { L.img = im; (im.decode ? im.decode().catch(() => {}) : Promise.resolve()).then(settle); };
+      im.onerror = settle;      // one missing layer: paint the rest
+      im.src = 'assets/kv/' + L.name + '.png';
+    });
+    const fit = () => { if (kvOn) { sizeKV(); drawKV(scrollY); } };
+    if ('ResizeObserver' in window) new ResizeObserver(fit).observe(hero); else addEventListener('resize', fit);
   }
   // where the header turns solid. PC: as soon as its lower edge meets the paper wave at the foot of the hero
   // (the wave is 10.4% of the hero's height), so the white links never sit on white.
@@ -205,7 +281,7 @@
     progress.style.transform = `scaleX(${max > 0 ? y / max : 0})`;
 
     if (!reduce && y < hh) {
-      layers.forEach(l => { l.style.transform = `translate3d(0, ${(y * parseFloat(l.dataset.depth)).toFixed(1)}px, 0)`; });
+      drawKV(y);
       const k = Math.min(y / (hh * 0.7), 1);
       heroInner.style.transform = `translate3d(0, ${(y * 0.18).toFixed(1)}px, 0)`;
       heroInner.style.opacity = (1 - k * 0.9).toFixed(3);
