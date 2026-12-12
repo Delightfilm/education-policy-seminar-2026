@@ -98,7 +98,7 @@
       const [t0, t1] = b.time.split('–');
       const dur = mins(b.time);
       const isBreak = b.plainKo && !b.tKo;
-      const time = `<div class="cue__time"><span class="cue__dot"></span><b>${t0}</b><i>–</i><b>${t1}</b>${isBreak ? `<span class="cue__break">${L(b, 'plain')}</span>` : ''}<span class="cue__dur">${dur}${ko ? '분' : ' min'}</span></div>`;
+      const time = `<div class="cue__time"><span class="cue__dot"></span><span class="cue__clock"><b>${t0}</b><i>–</i><b>${t1}</b></span>${isBreak ? `<span class="cue__break">${L(b, 'plain')}</span>` : ''}<span class="cue__dur">${dur}${ko ? '분' : ' min'}</span></div>`;
       if (isBreak) return `<li class="cue__item cue__item--break rv">${time}</li>`;
       let body = `<div class="cue__head${b.hKo ? ' has-theme' : ''}">
         <div class="cue__label"><span class="cue__tag">${L(b, 't')}</span>${ko ? `<em>${b.tEn.toUpperCase()}</em>` : ''}</div>
@@ -132,10 +132,11 @@
           const s = SPK[id];
           return `<button type="button" class="spk rv" data-spk="${id}">
             <span class="spk__ph"><img src="${photo(s.img)}" alt="" draggable="false"></span>
-            <span><span class="badge">${s.roleEn}</span>
+            <span class="spk__body"><span class="badge">${s.roleEn}</span>
               <span class="spk__name">${lang === 'ko' ? s.ko : s.en}</span>
               <span class="spk__aff">${L(s, 'aff')}</span>
               ${s.tKo ? `<span class="spk__talk">${L(s, 't')}</span>` : ''}</span>
+            ${chev.replace('cue__chev', 'spk__chev')}
           </button>`;
         }).join('')}</div>
       </div>`).join('');
@@ -186,14 +187,20 @@
   const header = $('#header'), progress = $('#progress'), heroInner = $('#heroInner');
   const hero = $('.hero'), layers = $$('.kv [data-depth]');
   const flow = $('#flow'), flowFill = $('.flow__fill'), flowSteps = $$('.flow__step');
+  const wide = matchMedia('(min-width: 1024px)');      // PC layout (same breakpoint as the stylesheet)
+  const gnb = $$('.gnb a'), secs = $$('main .section');
+  let curSec = null;
   // release the KV layers while the hero is off screen (fast-scroll black flashes)
   if ('IntersectionObserver' in window) {
     new IntersectionObserver(([e]) => hero.classList.toggle('kv-off', !e.isIntersecting), { rootMargin: '200px 0px' }).observe(hero);
   }
+  // where the header turns solid. PC: as soon as its lower edge meets the paper wave at the foot of the hero
+  // (the wave is 10.4% of the hero's height), so the white links never sit on white.
+  const solidAt = () => wide.matches ? hero.offsetHeight * 0.89 - header.offsetHeight : hero.offsetHeight - 80;
   let ticking = false;
   function onScroll() {
     const y = scrollY, vh = innerHeight, hh = hero.offsetHeight;
-    header.classList.toggle('is-solid', y > hh - 80);
+    header.classList.toggle('is-solid', y > solidAt());
     const max = document.documentElement.scrollHeight - vh;
     progress.style.transform = `scaleX(${max > 0 ? y / max : 0})`;
 
@@ -204,11 +211,26 @@
       heroInner.style.opacity = (1 - k * 0.9).toFixed(3);
     }
 
+    // PC header: mark the section being read
+    const mark = header.offsetHeight + vh * 0.3;
+    let now = null;
+    secs.forEach(s => { if (s.getBoundingClientRect().top <= mark) now = s.id; });
+    if (now !== curSec) {
+      curSec = now;
+      gnb.forEach(a => { if (a.hash === '#' + now) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+    }
+
     // flow line fills as section passes center
     const r = flow.getBoundingClientRect();
-    const p = Math.max(0, Math.min(1, (vh * 0.62 - r.top) / r.height));
-    flowFill.style.setProperty('--p', reduce ? 1 : p.toFixed(3));
-    flowSteps.forEach(s => s.classList.toggle('on', s.getBoundingClientRect().top < vh * 0.62));
+    if (wide.matches) {      // PC: the steps sit side by side, so the line fills left to right while the row rises
+      const p = reduce ? 1 : Math.max(0, Math.min(1, (vh * 0.86 - r.top) / (vh * 0.34)));
+      flowFill.style.setProperty('--p', p.toFixed(3));
+      flowSteps.forEach(s => s.classList.toggle('on', p > 0 && s.offsetLeft <= p * flow.clientWidth));
+    } else {
+      const p = Math.max(0, Math.min(1, (vh * 0.62 - r.top) / r.height));
+      flowFill.style.setProperty('--p', reduce ? 1 : p.toFixed(3));
+      flowSteps.forEach(s => s.classList.toggle('on', s.getBoundingClientRect().top < vh * 0.62));
+    }
     // program cue rail fills the same way (and empties again when scrolling back up)
     const cue = $('.cue');
     if (cue) {
@@ -240,10 +262,13 @@
     document.body.classList.toggle('menu-open', open);
     menuBtn.setAttribute('aria-expanded', String(open));
     menuBtn.setAttribute('aria-label', open ? '메뉴 닫기' : '메뉴 열기');
-    header.classList.toggle('is-solid', open || scrollY > hero.offsetHeight - 80);
+    header.classList.toggle('is-solid', open || scrollY > solidAt());
     document.body.style.overflow = open ? 'hidden' : '';
   }
   menuBtn.addEventListener('click', () => setMenu(!document.body.classList.contains('menu-open')));
+  // crossing into or out of the PC layout: the overlay menu does not exist there, and every measure changes
+  const onWide = () => { if (wide.matches) setMenu(false); fitSpkCards(); onScroll(); };
+  if (wide.addEventListener) wide.addEventListener('change', onWide); else if (wide.addListener) wide.addListener(onWide);
   $$('.menu a').forEach(a => a.addEventListener('click', () => setMenu(false)));
 
   /* ---------------- LANG ---------------- */
@@ -255,13 +280,15 @@
     if (next === lang || switching) return;
     // layout position in the page; unlike a client rect it ignores an entrance animation in flight
     const pageTop = el => { let y = 0; for (let e = el; e; e = e.offsetParent) y += e.offsetTop; return y; };
+    // a pinned section title (PC) stays at the top whatever the page does, so it cannot be the reference
+    const blocks = () => $$(BLOCKS).filter(el => getComputedStyle(el).position !== 'sticky');
     const swap = () => {
       // keep the block at the top of the screen where it is: the two languages differ in length
       const line = header.offsetHeight + 8;
-      const i = $$(BLOCKS).findIndex(el => el.getBoundingClientRect().bottom > line);
-      const off = i < 0 ? 0 : pageTop($$(BLOCKS)[i]) - scrollY;
+      const i = blocks().findIndex(el => el.getBoundingClientRect().bottom > line);
+      const off = i < 0 ? 0 : pageTop(blocks()[i]) - scrollY;
       lang = next; applyI18n();
-      const el = i < 0 ? null : $$(BLOCKS)[i];
+      const el = i < 0 ? null : blocks()[i];
       if (el && Math.abs(pageTop(el) - off - scrollY) > 1) scrollTo({ top: pageTop(el) - off, behavior: 'instant' });
       onScroll();
     };
