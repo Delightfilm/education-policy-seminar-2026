@@ -169,14 +169,17 @@
       }), { rootMargin: '0px 0px -6% 0px', threshold: 0.08 })
     : null;
   function observeReveals(instantIfVisible) {
+    const still = [];
     $$('.rv:not(.in), .rv-line:not(.in)').forEach(el => {
       if (!io) { el.classList.add('in'); return; }
-      if (instantIfVisible) {
-        const r = el.getBoundingClientRect();
-        if (r.top < innerHeight * 0.95 && r.bottom > 0) { el.classList.add('in'); return; }
-      }
+      // after a language switch: what is on screen or already passed stays put, no second entrance
+      if (instantIfVisible && el.getBoundingClientRect().top < innerHeight * 0.95) { still.push(el); return; }
       io.observe(el);
     });
+    if (!still.length) return;
+    still.forEach(el => { el.style.transition = 'none'; el.classList.add('in', 'still'); });
+    document.body.offsetWidth;      // settle in the final place without a transition, then give transitions back
+    still.forEach(el => { el.style.transition = ''; });
   }
 
   /* ---------------- SCROLL (parallax · header · progress · flow) ---------------- */
@@ -244,7 +247,36 @@
   $$('.menu a').forEach(a => a.addEventListener('click', () => setMenu(false)));
 
   /* ---------------- LANG ---------------- */
-  $$('.lang button').forEach(b => b.addEventListener('click', () => { if (lang !== b.dataset.lang) { lang = b.dataset.lang; applyI18n(); } }));
+  /* The switch dissolves: the browser cross-fades the old view into the new one (View Transitions);
+     where that is not available the changing text dips out and back in. */
+  const BLOCKS = '.sec-head, .fact, .theme-card, .flow__step, .cue__item, .spk-group__label, .spk, .res__item, .venue-card, .venue-map, .footer';
+  let switching = false;
+  function switchLang(next) {
+    if (next === lang || switching) return;
+    // layout position in the page; unlike a client rect it ignores an entrance animation in flight
+    const pageTop = el => { let y = 0; for (let e = el; e; e = e.offsetParent) y += e.offsetTop; return y; };
+    const swap = () => {
+      // keep the block at the top of the screen where it is: the two languages differ in length
+      const line = header.offsetHeight + 8;
+      const i = $$(BLOCKS).findIndex(el => el.getBoundingClientRect().bottom > line);
+      const off = i < 0 ? 0 : pageTop($$(BLOCKS)[i]) - scrollY;
+      lang = next; applyI18n();
+      const el = i < 0 ? null : $$(BLOCKS)[i];
+      if (el && Math.abs(pageTop(el) - off - scrollY) > 1) scrollTo({ top: pageTop(el) - off, behavior: 'instant' });
+      onScroll();
+    };
+    if (reduce) { swap(); return; }
+    switching = true;
+    const done = () => { switching = false; };
+    if (document.startViewTransition) { document.startViewTransition(swap).finished.then(done, done); return; }
+    const parts = [...$$('[data-i18n]'), $('#prog'), $('#spk'), $('#res')].filter(el => el && el.animate);
+    Promise.all(parts.map(el => el.animate({ opacity: 0 }, { duration: 170, easing: 'ease-out', fill: 'forwards' }).finished)).then(out => {
+      swap();
+      out.forEach(a => a.cancel());
+      parts.forEach(el => el.animate([{ opacity: 0, offset: 0 }], { duration: 300, easing: 'ease-out' }));
+    }).then(done, done);
+  }
+  $$('.lang button').forEach(b => b.addEventListener('click', () => switchLang(b.dataset.lang)));
 
   function sessionOf(id) {
     const b = PROGRAM.find(x => x.mod === id || (x.rows || []).some(r => r.id === id));

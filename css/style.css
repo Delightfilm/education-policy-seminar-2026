@@ -286,6 +286,9 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   0%   { opacity: 0; transform: translateY(28px); }
   100% { opacity: 1; transform: translateY(0); }
 }
+.rv.in.still { animation: none; }
+/* language switch: the old view dissolves into the new one */
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .5s; animation-timing-function: cubic-bezier(.4, 0, .2, 1); }
 .rv-line { transform: scaleX(0); transition: transform 1.1s var(--ease-out) .1s; }
 .rv-line.in { transform: scaleX(1); }
 
