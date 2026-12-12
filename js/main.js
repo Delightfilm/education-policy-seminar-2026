@@ -239,6 +239,9 @@
   const hero = $('.hero');
   const flow = $('#flow'), flowFill = $('.flow__fill'), flowSteps = $$('.flow__step');
   const wide = matchMedia('(min-width: 1024px)');      // PC layout (same breakpoint as the stylesheet)
+  // Touch scrolling runs independently of JS. Keep the artwork, text and links
+  // on the same scrolling surface, including on large touch screens.
+  const parallax = matchMedia('(min-width: 1024px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
   const dock = $('.dock');
   const gnb = $$('.gnb a, .dock a'), secs = $$('main .section');
   let curSec = null;
@@ -281,7 +284,7 @@
   }
   function drawKV(y) {
     if (!kvOn || !kvCW) return;
-    if (reduce) y = 0;
+    if (!parallax.matches) y = 0;
     if (y === kvY) return;
     kvY = y;
     const t0 = performance.now();
@@ -322,15 +325,25 @@
     const fit = () => { if (kvOn) { sizeKV(); drawKV(scrollY); } };
     if ('ResizeObserver' in window) new ResizeObserver(fit).observe(hero); else addEventListener('resize', fit);
   }
-  // where the header turns solid. PC: as soon as its lower edge meets the paper wave at the foot of the hero
-  // (the wave is 10.4% of the hero's height), so the white links never sit on white.
-  const solidAt = () => hero.offsetHeight * 0.89 - header.offsetHeight;
-  let ticking = false;
+  function resetParallax() {
+    heroInner.style.removeProperty('transform');
+    heroInner.style.removeProperty('opacity');
+    drawKV(scrollY);
+    onScroll();
+  }
+  if (parallax.addEventListener) parallax.addEventListener('change', resetParallax);
+  else parallax.addListener(resetParallax);
+
+  let ticking = false, solid = false, pastHero = false;
   function onScroll() {
-    const y = scrollY, vh = innerHeight, hh = hero.offsetHeight;
-    const solid = y > solidAt();
+    const y = Math.max(0, scrollY), vh = innerHeight, hh = hero.offsetHeight;
+    const headerHeight = header.offsetHeight;
+    // The header meets the white wave first. Wait for the article to reach
+    // the header before revealing navigation. Ignore small reversals at either edge.
+    solid = y >= hh * 0.89 - headerHeight - (solid ? 24 : 0);
+    pastHero = y >= hh - headerHeight - 9 - (pastHero ? 48 : 0);
     header.classList.toggle('is-solid', menuOpen || solid);
-    const showDock = solid && !wide.matches && !menuOpen && !sheet.classList.contains('open');
+    const showDock = pastHero && !wide.matches && !menuOpen && !sheet.classList.contains('open');
     if (dock.classList.contains('visible') !== showDock) {
       dock.inert = !showDock;
       dock.classList.toggle('visible', showDock);
@@ -338,7 +351,7 @@
     const max = document.documentElement.scrollHeight - vh;
     progress.style.transform = `scaleX(${max > 0 ? y / max : 0})`;
 
-    if (!reduce && y < hh) {
+    if (parallax.matches && y < hh) {
       drawKV(y);
       const k = Math.min(y / (hh * 0.7), 1);
       heroInner.style.transform = `translate3d(0, ${(y * 0.18).toFixed(1)}px, 0)`;
@@ -346,7 +359,7 @@
     }
 
     // PC header: mark the section being read
-    const mark = header.offsetHeight + vh * 0.3;
+    const mark = headerHeight + vh * 0.3;
     let now = null;
     secs.forEach(s => { if (s.getBoundingClientRect().top <= mark) now = s.id; });
     if (!now && solid) now = 'overview';
@@ -388,7 +401,14 @@
     const h = Math.max(0, ...$$('.spk', box).map(c => c.getBoundingClientRect().height));
     if (h) box.style.setProperty('--spk-h', Math.ceil(h) + 'px');
   }
-  let fitT; addEventListener('resize', () => { clearTimeout(fitT); fitT = setTimeout(fitSpkCards, 120); });
+  // The mobile address bar changes viewport height during a drag, not card width.
+  let fitT, layoutWidth = innerWidth;
+  addEventListener('resize', () => {
+    if (layoutWidth === innerWidth) return;
+    layoutWidth = innerWidth;
+    clearTimeout(fitT);
+    fitT = setTimeout(fitSpkCards, 120);
+  });
 
 
   /* ---------------- MENU ---------------- */
