@@ -110,11 +110,13 @@
     progLead: ['2026. 12. 9. WED · 09:30–14:30', 'Wednesday, December 9, 2026 · 09:30–14:30'],
     spkLead: ['연사 소개 · 카드를 누르면 상세 정보를 볼 수 있습니다', 'Tap a card for details'],
     resLead: ['프로그램북과 발표 요약', 'Program book and talk summaries'],
-    venLead: ['행사 장소', 'Seminar venue'],
-    vAddr: ['주소', 'Address'], vAddrV: ['서울특별시 중구 동호로 249', '249 Dongho-ro, Jung-gu, Seoul'],
-    vSub: ['지하철', 'Subway'], vSubV: ['3호선 동대입구역 5번 출구', 'Line 3, Dongguk Univ. Stn. Exit 5'],
-    vMap: ['네이버 지도에서 보기', 'Open in Google Maps'],
-    mapStn: ['동대입구역 5번 출구', 'Dongguk Univ. Exit 5'],
+    venLead: ['오시는 길', 'Getting here'],
+    vPlace: ['서울신라호텔 영빈관 2층', 'The Shilla Seoul · Yeong Bin Gwan, 2F'],
+    vHall: ['에메랄드홀', 'Emerald Hall'],
+    vAddrV: ['서울특별시 중구 동호로 249', '249 Dongho-ro, Jung-gu, Seoul'],
+    vCopy: ['복사', 'Copy'],
+    vSubV: ['동대입구역 5번 출구', 'Dongguk Univ. Station · Exit 5'],
+    vMap: ['네이버 지도', 'Google Maps'], vKakao: ['카카오맵', 'Kakao Map'],
   };
 
   let lang = 'ko';
@@ -191,13 +193,17 @@
   }
 
   function applyI18n() {
+    clearCopyNotice();
     document.documentElement.lang = lang;
     const ko = lang === 'ko';
     document.title = ko ? '2026 교육정책 국제세미나 | 프로그램과 발표 요약' : '2026 Education Policy Seminar | Program and summaries';
-    $('#mapLink').href = ko ? koMap : 'https://www.google.com/maps/search/?api=1&query=The+Shilla+Seoul+249+Dongho-ro';
+    $('#mapLink').href = ko ? koMap : 'https://maps.app.goo.gl/bLyo8iPUgm4688o49';
     for (const [sel, label] of [
       ['.header__brand', ko ? '맨 위로' : 'Back to top'], ['.hero', ko ? '메인' : 'Introduction'],
       ['.gnb', ko ? '주요 메뉴' : 'Main navigation'], ['#menu', ko ? '사이트 메뉴' : 'Site menu'],
+      ['#venue .mini-map', ko ? '동대입구역 5번 출구, 호텔 정문, 장충체육관과 영빈관 위치를 표시한 약도' : 'Map showing Dongguk Univ. Station Exit 5, the hotel gate, Jangchung Arena and Yeong Bin Gwan'],
+      ['#venue .copy', ko ? '주소 복사' : 'Copy address'],
+      ['#venue .line3', ko ? '지하철 3호선' : 'Subway Line 3'],
       ['.dock', ko ? '바로가기' : 'Quick links'], ['.sheet__close', ko ? '닫기' : 'Close']
     ]) $(sel).setAttribute('aria-label', label);
     updateMenuLabel();
@@ -208,6 +214,36 @@
     renderProgram(); renderSpeakers(); renderRes(); fitSpkCards();
     observeReveals(true);
   }
+
+  /* ---------------- VENUE ---------------- */
+  const address = $('#venue [data-i18n="vAddrV"]');
+  const notice = $('#venue .toast');
+  let noticeTimer;
+  function clearCopyNotice() {
+    clearTimeout(noticeTimer);
+    notice.textContent = '';
+  }
+  $('#venue .copy').addEventListener('click', async () => {
+    clearCopyNotice();
+    const value = address.textContent;
+    try {
+      await navigator.clipboard.writeText(value);
+    } catch {
+      // Some in-app browsers deny Clipboard access. Try selection-based copy, then manual copy.
+      const selection = window.getSelection();
+      selection.selectAllChildren(address);
+      let copied = false;
+      try { copied = document.execCommand('copy'); } catch {}
+      if (!copied) {
+        window.prompt(lang === 'ko' ? '주소를 복사해 주세요.' : 'Copy the address below.', value);
+        return;
+      }
+      selection.removeAllRanges();
+    }
+    if (value !== address.textContent) return;
+    notice.textContent = lang === 'ko' ? '주소를 복사했습니다.' : 'Address copied.';
+    noticeTimer = setTimeout(clearCopyNotice, 1800);
+  });
 
   /* ---------------- REVEAL ---------------- */
   const io = 'IntersectionObserver' in window && !reduce
@@ -273,10 +309,10 @@
   const dock = $('.dock');
   const gnb = $$('.gnb a, .dock a'), secs = $$('main .section');
   let curSec = null;
-  // the small loops (arrow in the hero button, route and pin on the map) rest while their block is off screen
+  // Pause the hero arrow when off screen.
   if ('IntersectionObserver' in window) {
     const away = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('is-away', !e.isIntersecting)));
-    [hero, $('.venue-map')].forEach(el => el && away.observe(el));
+    away.observe(hero);
   }
 
   /* ---------------- HERO ARTWORK (one canvas) ----------------
@@ -473,7 +509,7 @@
   /* ---------------- LANG ---------------- */
   /* The switch dissolves: the browser cross-fades the old view into the new one (View Transitions);
      where that is not available the changing text dips out and back in. */
-  const BLOCKS = '.sec-head, .fact, .theme-card, .flow__step, .cue__item, .spk-group__label, .spk, .book, .res__item, .venue-card, .venue-map, .footer';
+  const BLOCKS = '.sec-head, .fact, .theme-card, .flow__step, .cue__item, .spk-group__label, .spk, .book, .res__item, #venue, .footer';
   let switching = false;
   function switchLang(next) {
     if (next === lang || switching) return;
